@@ -2,8 +2,7 @@ fn createSql(kind Driver, tableName String, cols &Map<String, Col>, order &Array
     table String = quoteIdent(tableName)
     sql String = $"CREATE TABLE IF NOT EXISTS {table} ("
 
-    i i32 = 0
-    while i < order.size:
+    for i in Range::new(0, order.size):
         name String = order[i]
         field Col
 
@@ -33,7 +32,6 @@ fn createSql(kind Driver, tableName String, cols &Map<String, Col>, order &Array
             linkKey String = quoteIdent(field.linkKey)
             sql += $" REFERENCES {linkTable}({linkKey})"
 
-        i += 1
 
     sql += ")"
     return sql

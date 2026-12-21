@@ -61,3 +61,8 @@ fn main():
         case ok():
             io::out("closed\n")
 ```
+
+## Examples
+
+This is a reusable library. It stays in [uranest](https://github.com/uranest).
+Apps and demos that use it live on [mohammedhrima](https://github.com/mohammedhrima).

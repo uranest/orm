@@ -7,8 +7,7 @@ fn read(body String) Promise<Json>:
     if doc.kind != JsonKind::MAP:
         return Promise::fail("orm: input wants an object\n")
 
-    i i32 = 0
-    while i < self.order.size:
+    for i in Range::new(0, self.order.size):
         name String = self.order[i]
         field Col
 
@@ -17,7 +16,6 @@ fn read(body String) Promise<Json>:
                 field = got
 
         if field.kind == "serial":
-            i += 1
             continue
 
         node Json = doc.field(name)
@@ -26,12 +24,10 @@ fn read(body String) Promise<Json>:
         if missing:
             if field.need and field.fallback.size == 0:
                 return Promise::fail($"orm: missing {name}\n")
-            i += 1
             continue
 
         if not self.typeOk(field, node):
             return Promise::fail($"orm: bad {name}\n")
 
-        i += 1
 
     return Promise::ok(doc)

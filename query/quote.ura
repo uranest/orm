@@ -5,13 +5,11 @@ fn quoteLit(value String) String:
     out String
     out.push('\'')
 
-    i i32 = 0
-    while i < value.size:
+    for i in Range::new(0, value.size):
         c char = value.data[i]
         if c == '\'':
             out.push('\'')
         out.push(c)
-        i += 1
 
     out.push('\'')
     return out

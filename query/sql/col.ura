@@ -11,26 +11,22 @@ fn colSql(kind Driver, field Col) String:
 
 fn colsCsv(order Array<String>) String:
     sql String
-    i i32 = 0
 
-    while i < order.size:
+    for i in Range::new(0, order.size):
         if i > 0:
             sql += ", "
         sql += quoteIdent(order[i])
-        i += 1
 
     return sql
 
 fn primaryName(cols &Map<String, Col>, order &Array<String>) String:
-    i i32 = 0
 
-    while i < order.size:
+    for i in Range::new(0, order.size):
         name String = order[i]
         match cols.get(name):
             case some(field):
                 if field.primary:
                     return name
-        i += 1
 
     empty String
     return empty

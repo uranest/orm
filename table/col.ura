@@ -10,11 +10,9 @@ fn col(name String, field Col):
         self.order.push(name)
 
 fn hasCol(name String) bool:
-    i i32 = 0
-    while i < self.order.size:
+    for i in Range::new(0, self.order.size):
         if self.order[i] == name:
             return True
-        i += 1
 
     return False
 

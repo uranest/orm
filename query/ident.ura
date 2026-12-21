@@ -5,11 +5,9 @@ fn identOk(name String) bool:
     if cstd::isalpha(name.data[0] as i32) == 0:
         return False
 
-    i i32 = 1
-    while i < name.size:
+    for i in Range::new(1, name.size):
         if cstd::isalnum(name.data[i] as i32) == 0:
             return False
-        i += 1
 
     return True
 
@@ -17,15 +15,14 @@ fn digitsOk(value String) bool:
     if value.size == 0:
         return False
 
-    i i32 = 0
+    start i32 = 0
     if value.data[0] == '-':
         if value.size == 1:
             return False
-        i = 1
+        start = 1
 
-    while i < value.size:
+    for i in Range::new(start, value.size):
         if cstd::isdigit(value.data[i] as i32) == 0:
             return False
-        i += 1
 
     return True

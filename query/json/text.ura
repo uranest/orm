@@ -19,10 +19,8 @@ fn hasField(doc Json, key String) bool:
     if doc.kind != JsonKind::MAP:
         return False
 
-    i i32 = 0
-    while i < doc.keys.size:
+    for i in Range::new(0, doc.keys.size):
         if doc.keys[i] == key:
             return True
-        i += 1
 
     return False

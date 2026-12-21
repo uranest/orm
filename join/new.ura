@@ -1,14 +1,12 @@
 pub fn fromNames(leftName String, rightName String) Join:
     left Table
     right Table
-    i i32 = 0
 
-    while i < ready.size:
+    for i in Range::new(0, ready.size):
         if ready[i].tableName == leftName:
             left = copyTable(&ready[i])
         if ready[i].tableName == rightName:
             right = copyTable(&ready[i])
-        i += 1
 
     return Join::new(&left, &right)
 
@@ -17,14 +15,12 @@ pub fn new(left &Table, right &Table) Join:
     out.left = copyTable(left)
     out.right = copyTable(right)
 
-    i i32 = 0
-    while i < left.order.size:
+    for i in Range::new(0, left.order.size):
         name String = left.order[i]
         match left.cols.get(name):
             case some(field):
                 if field.linkTable == right.tableName:
                     out.linkCol = name
                     out.linkKey = field.linkKey
-        i += 1
 
     return out

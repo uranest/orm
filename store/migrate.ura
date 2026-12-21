@@ -2,8 +2,7 @@ fn migrate() Status:
     if not store.db.open:
         return Status::fail("orm: not open\n")
 
-    i i32 = 0
-    while i < ready.size:
+    for i in Range::new(0, ready.size):
         table Table = ready[i]
         sql String = createSql(store.db.kind, table.tableName, &table.cols, &table.order)
 
@@ -13,6 +12,5 @@ fn migrate() Status:
             case pending():
                 return Status::fail("orm: migrate pending\n")
 
-        i += 1
 
     return Status::ok()

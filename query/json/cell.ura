@@ -1,6 +1,6 @@
 fn cellJson(field Col, value String) Json:
     if field.kind == "serial" or field.kind == "int":
-        return Json::num(value.toInt() as i64)
+        return Json::num(value.to<i64>())
 
     if field.kind == "flag":
         return Json::flag(value != "0")

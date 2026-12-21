@@ -1,15 +1,4 @@
 fn copyFrom(src &Schema):
     self.tableName = src.tableName
-    self.cols = Map::new()
-
-    empty Array<String>
-    self.order = empty
-
-    i i32 = 0
-    while i < src.order.size:
-        colName String = src.order[i]
-        match src.cols.get(colName):
-            case some(field):
-                self.cols.put(colName, field)
-                self.order.push(colName)
-        i += 1
+    self.cols = src.cols
+    self.order = src.order
