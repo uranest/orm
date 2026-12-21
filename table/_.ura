@@ -33,6 +33,9 @@ struct Table:
     whereKey String
     whereVal String
     sortBy String
+    listSql String
+    listSort String
+    countText String
 
     use "./col"
     use "./copy"

@@ -20,6 +20,10 @@ fn load() Promise<Rows>:
     return store.db.queryParams(sql, binds)
 
 fn readSql() Promise<String>:
+    plain bool = self.whereKey.size == 0 and self.links.size == 0 and self.counts.size == 0
+    if plain and self.listSql.size > 0 and self.listSort == self.sortBy:
+        return Promise::ok(self.listSql)
+
     sql String = "SELECT "
     sql += self.selectCols()
 
@@ -64,6 +68,8 @@ fn readSql() Promise<String>:
         key String = quoteIdent(sort)
         sql += $" ORDER BY {table}.{key}"
 
+    if plain:
+        self.rememberList(sql)
     return Promise::ok(sql)
 
 fn selectCols() String:

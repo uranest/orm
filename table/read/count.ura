@@ -1,3 +1,17 @@
+fn rememberCount(sql String):
+    self.countText = sql
+    for i in Range::new(0, ready.size):
+        if ready[i].tableName == self.tableName:
+            ready[i].countText = sql
+
+fn rememberList(sql String):
+    self.listSql = sql
+    self.listSort = self.sortBy
+    for i in Range::new(0, ready.size):
+        if ready[i].tableName == self.tableName:
+            ready[i].listSql = sql
+            ready[i].listSort = self.sortBy
+
 fn count() i32:
     if not store.db.open:
         return 0
@@ -5,8 +19,11 @@ fn count() i32:
     if not identOk(self.tableName):
         return 0
 
-    table String = quoteIdent(self.tableName)
-    sql String = $"SELECT COUNT(*) FROM {table}"
+    sql String = self.countText
+    if sql.size == 0:
+        table String = quoteIdent(self.tableName)
+        sql = $"SELECT COUNT(*) FROM {table}"
+        self.rememberCount(sql)
     empty Array<String>
     rows Rows = match store.db.queryParams(sql, empty):
                 case fail(_):   return 0

@@ -9,8 +9,8 @@ template<T>:
                         got
 
         list Array<T>
-        for row in rows:
-            list.push(T::fromRow(row))
+        for i in Range::new(0, rows.size):
+            list.push(T::fromRow(rows[i]))
         return Promise::ok(list)
 
     fn findById(q Query, miss String) Promise<T>:
@@ -28,10 +28,20 @@ template<T>:
 
     fn jsonList(rows Array<T>) Json:
         out Json = Json::array()
+        out.list.reserve(rows.size)
         for i in Range::new(0, rows.size):
-            item T
-            item = rows[i]
-            out.add(item.json())
+            out.add(rows[i].json())
+        return out
+
+    fn listText(rows Array<T>) String:
+        out String
+        out.reserve(64 + rows.size * 48)
+        out.push('[')
+        for i in Range::new(0, rows.size):
+            if i > 0:
+                out.push(',')
+            rows[i].writeJson(&out)
+        out.push(']')
         return out
 
 template<T>:

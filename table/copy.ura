@@ -7,3 +7,6 @@ fn copyFrom(src &Table):
     self.whereKey = src.whereKey
     self.whereVal = src.whereVal
     self.sortBy = src.sortBy
+    self.listSql = src.listSql
+    self.listSort = src.listSort
+    self.countText = src.countText

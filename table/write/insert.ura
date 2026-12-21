@@ -1,10 +1,4 @@
-fn insert(doc Json) Status:
-    if not store.db.open:
-        return Status::fail("orm: not open\n")
-
-    names Array<String>
-    binds Array<String>
-    marks Array<String>
+fn fillInsert(doc Json, names &Array<String>, binds &Array<String>, marks &Array<String>) Status:
     n i32 = 1
 
     for i in Range::new(0, self.order.size):
@@ -35,7 +29,9 @@ fn insert(doc Json) Status:
 
     if names.size == 0:
         return Status::fail("orm: empty insert\n")
+    return Status::ok()
 
+fn insertSql(names &Array<String>, marks &Array<String>) String:
     table String = quoteIdent(self.tableName)
     sql String = $"INSERT INTO {table}("
 
@@ -52,10 +48,48 @@ fn insert(doc Json) Status:
         sql += marks[i]
 
     sql += ")"
+    return sql
+
+fn insert(doc Json) Status:
+    if not store.db.open:
+        return Status::fail("orm: not open\n")
+
+    names Array<String>
+    binds Array<String>
+    marks Array<String>
+    match self.fillInsert(doc, &names, &binds, &marks):
+        case fail(e):
+            return Status::fail(e)
+        case pending():
+            return Status::fail("orm: insert pending\n")
+
+    sql String = self.insertSql(&names, &marks)
     return store.db.execParams(sql, binds)
+
+fn insertId(doc Json) Promise<i32>:
+    if not store.db.open:
+        return Promise::fail("orm: not open\n")
+
+    names Array<String>
+    binds Array<String>
+    marks Array<String>
+    match self.fillInsert(doc, &names, &binds, &marks):
+        case fail(e):
+            return Promise::fail(e)
+        case pending():
+            return Promise::fail("orm: insert pending\n")
+
+    sql String = self.insertSql(&names, &marks)
+    return store.db.execParamsId(sql, binds)
 
 fn insert(...args) Status:
     if not packPairs(args):
         return Status::fail("orm: insert wants key value pairs\n")
 
     return self.insert(packDoc(args))
+
+fn insertId(...args) Promise<i32>:
+    if not packPairs(args):
+        return Promise::fail("orm: insert wants key value pairs\n")
+
+    return self.insertId(packDoc(args))

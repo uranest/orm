@@ -119,7 +119,7 @@ rows Array<User> = match findAll<User>(q):
 
 ## DTO
 
-Incoming request bodies and outgoing responses inherit `DTO`. Override `json()`. `text()` encodes that JSON.
+Incoming request bodies and outgoing responses inherit `DTO`. Override `json()`. `text()` encodes that JSON. `listText(rows)` writes a JSON array without building a list node.
 
 ```ura
 struct UserDTO from DTO:

@@ -2,5 +2,9 @@ struct DTO:
     fn json() Json:
         return Json::object()
 
+    fn writeJson(out &String):
+        node Json = self.json()
+        node.write(out)
+
     fn text() String:
         return self.json().encode()

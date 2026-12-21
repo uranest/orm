@@ -9,8 +9,8 @@ template<T>:
                         got
 
         found Array<T>
-        for row in rows:
-            found.push(T::fromRow(row))
+        for i in Range::new(0, rows.size):
+            found.push(T::fromRow(rows[i]))
         return Promise::ok(found)
 
     fn readOne(id String, miss String) Promise<T>:
