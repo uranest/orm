@@ -1,0 +1,28 @@
+fn jsonText(doc Json, key String) String:
+    node Json = doc.field(key)
+
+    if node.kind == JsonKind::TEXT:
+        return node.text
+
+    if node.kind == JsonKind::NUM:
+        return $"{node.num}"
+
+    if node.kind == JsonKind::FLAG:
+        if node.flag:
+            return "1"
+        return "0"
+
+    empty String
+    return empty
+
+fn hasField(doc Json, key String) bool:
+    if doc.kind != JsonKind::MAP:
+        return False
+
+    i i32 = 0
+    while i < doc.keys.size:
+        if doc.keys[i] == key:
+            return True
+        i += 1
+
+    return False

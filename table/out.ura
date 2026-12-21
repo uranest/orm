@@ -1,0 +1,30 @@
+fn output(row Strings) Json:
+    doc Json = Json::object()
+    i i32 = 0
+
+    while i < self.order.size:
+        name String = self.order[i]
+        field Col
+
+        match self.cols.get(name):
+            case some(got):
+                field = got
+
+        value String
+        if i < row.size:
+            value = row[i]
+
+        doc.put(name, cellJson(field, value))
+        i += 1
+
+    return doc
+
+fn output(rows Rows) Json:
+    list Json = Json::array()
+    i i32 = 0
+
+    while i < rows.size:
+        list.add(self.output(rows[i]))
+        i += 1
+
+    return list

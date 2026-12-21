@@ -1,0 +1,12 @@
+store Orm
+ready Array<Table>
+
+struct Orm:
+    db Db
+
+    use "./open"
+    use "./add"
+    use "./migrate"
+
+operator = (left &Orm, right &Orm):
+    left.db = right.db

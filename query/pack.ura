@@ -1,0 +1,69 @@
+fn packText(arg Any) String:
+    if arg.type == typeof(String):
+        return arg as String
+
+    if arg.type == typeof(i8[]):
+        raw i8[] = arg as i8[]
+        return String::new(raw)
+
+    if arg.type == typeof(i32):
+        n i32 = arg as i32
+        return $"{n}"
+
+    if arg.type == typeof(i64):
+        n i64 = arg as i64
+        return $"{n}"
+
+    if arg.type == typeof(bool):
+        flag bool = arg as bool
+        if flag:
+            return "1"
+        return "0"
+
+    empty String
+    return empty
+
+fn packJson(arg Any) Json:
+    if arg.type == typeof(String):
+        text String = arg as String
+        return Json::text(text)
+
+    if arg.type == typeof(i8[]):
+        raw i8[] = arg as i8[]
+        return Json::text(String::new(raw))
+
+    if arg.type == typeof(i32):
+        n i32 = arg as i32
+        return Json::num(n as i64)
+
+    if arg.type == typeof(i64):
+        n i64 = arg as i64
+        return Json::num(n)
+
+    if arg.type == typeof(bool):
+        flag bool = arg as bool
+        return Json::flag(flag)
+
+    return Json::nil()
+
+fn packDoc(args Array<Any>) Json:
+    doc Json = Json::object()
+    i i32 = 0
+
+    while i + 1 < args.size:
+        key String = packText(args[i])
+        doc.put(key, packJson(args[i + 1]))
+        i += 2
+
+    return doc
+
+fn packPairs(args Array<Any>) bool:
+    return args.size > 0 and args.size % 2 == 0
+
+fn textArgs(...args) Array<String>:
+    out Array<String>
+
+    for arg in args:
+        out.push(packText(arg))
+
+    return out

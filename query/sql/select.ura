@@ -1,0 +1,4 @@
+fn selectSql(tableName String, order Array<String>) String:
+    cols String = colsCsv(order)
+    table String = quoteIdent(tableName)
+    return $"SELECT {cols} FROM {table}"

@@ -1,0 +1,15 @@
+fn all() Promise<Rows>:
+    match self.readyTable():
+        case fail(e):
+            return Promise::fail(e)
+        case pending():
+            return Promise::fail("orm: read pending\n")
+
+    sql String = selectSql(self.tableName, self.order)
+    key String = primaryName(&self.cols, &self.order)
+
+    if key.size > 0:
+        sql += $" ORDER BY {quoteIdent(key)}"
+
+    empty Array<String>
+    return store.db.queryParams(sql, empty)

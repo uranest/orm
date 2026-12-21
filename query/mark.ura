@@ -1,0 +1,5 @@
+fn mark(kind Driver, n i32) String:
+    if kind == Driver::POSTGRES:
+        return $"${n}"
+
+    return "?"

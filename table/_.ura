@@ -1,0 +1,18 @@
+struct Table:
+    tableName String
+    cols Map<String, Col>
+    order Array<String>
+
+    use "./col"
+    use "./copy"
+    use "./read"
+    use "./write"
+    use "./out"
+
+fn copyTable(src &Table) Table:
+    dst Table
+    dst.copyFrom(src)
+    return dst
+
+operator = (left &Table, right &Table):
+    left.copyFrom(right)

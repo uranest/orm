@@ -1,0 +1,17 @@
+struct Col:
+    kind String
+    primary bool
+    need bool
+    fallback String
+    linkTable String
+    linkKey String
+
+    use "./new"
+
+operator = (left &Col, right &Col):
+    left.kind = right.kind
+    left.primary = right.primary
+    left.need = right.need
+    left.fallback = right.fallback
+    left.linkTable = right.linkTable
+    left.linkKey = right.linkKey

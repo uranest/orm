@@ -1,0 +1,20 @@
+fn typeOk(field Col, node Json) bool:
+    if field.kind == "text":
+        return node.kind == JsonKind::TEXT
+
+    if field.kind == "flag":
+        if node.kind == JsonKind::FLAG:
+            return True
+        if node.kind == JsonKind::NUM:
+            return True
+        if node.kind == JsonKind::TEXT:
+            return node.text == "0" or node.text == "1"
+        return False
+
+    if node.kind == JsonKind::NUM:
+        return True
+
+    if node.kind == JsonKind::TEXT:
+        return digitsOk(node.text)
+
+    return False

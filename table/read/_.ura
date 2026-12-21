@@ -1,0 +1,15 @@
+fn readyTable() Promise<i32>:
+    if not store.db.open:
+        return Promise::fail("orm: not open\n")
+
+    if not identOk(self.tableName):
+        return Promise::fail("orm: bad table name\n")
+
+    if self.order.size == 0:
+        return Promise::fail("orm: table has no columns\n")
+
+    return Promise::ok(0)
+
+use "./all"
+use "./find"
+use "./where"

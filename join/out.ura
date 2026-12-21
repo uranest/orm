@@ -1,0 +1,50 @@
+fn joinNames() Array<String>:
+    names Array<String>
+    i i32 = 0
+
+    while i < self.left.order.size:
+        names.push(self.left.order[i])
+        i += 1
+
+    j i32 = 0
+    while j < self.right.order.size:
+        name String = self.right.order[j]
+        if not self.left.cols.contains(name):
+            names.push(name)
+        j += 1
+
+    return names
+
+fn joinSpec(name String) Col:
+    field Col
+
+    match self.left.cols.get(name):
+        case some(got):
+            return got
+
+    match self.right.cols.get(name):
+        case some(got):
+            return got
+
+    return field
+
+fn output(rows Rows) Json:
+    names Array<String> = self.joinNames()
+    list Json = Json::array()
+    r i32 = 0
+
+    while r < rows.size:
+        doc Json = Json::object()
+        i i32 = 0
+
+        while i < names.size:
+            value String
+            if i < rows[r].size:
+                value = rows[r][i]
+            doc.put(names[i], cellJson(self.joinSpec(names[i]), value))
+            i += 1
+
+        list.add(doc)
+        r += 1
+
+    return list

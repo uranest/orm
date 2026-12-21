@@ -1,0 +1,48 @@
+fn update(id String, doc Json) Status:
+    if not store.db.open:
+        return Status::fail("orm: not open\n")
+
+    key String = primaryName(&self.cols, &self.order)
+    if key.size == 0:
+        return Status::fail("orm: missing primary key\n")
+
+    table String = quoteIdent(self.tableName)
+    sql String = $"UPDATE {table} SET "
+
+    binds Array<String>
+    n i32 = 1
+    wrote i32 = 0
+    i i32 = 0
+
+    while i < self.order.size:
+        name String = self.order[i]
+
+        if name == key:
+            i += 1
+            continue
+
+        if not hasField(doc, name):
+            i += 1
+            continue
+
+        if wrote > 0:
+            sql += ", "
+
+        sql += $"{quoteIdent(name)} = {mark(store.db.kind, n)}"
+        binds.push(jsonText(doc, name))
+        wrote += 1
+        n += 1
+        i += 1
+
+    if wrote == 0:
+        return Status::fail("orm: empty update\n")
+
+    sql += $" WHERE {quoteIdent(key)} = {mark(store.db.kind, n)}"
+    binds.push(id)
+    return store.db.execParams(sql, binds)
+
+fn update(id String, ...args) Status:
+    if not packPairs(args):
+        return Status::fail("orm: update wants key value pairs\n")
+
+    return self.update(id, packDoc(args))

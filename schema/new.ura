@@ -1,0 +1,18 @@
+pub fn fromFields(tableName String, cols &Map<String, Col>, order Array<String>) Schema:
+    out Schema
+    out.tableName = tableName
+    out.cols = Map::new()
+
+    i i32 = 0
+    while i < order.size:
+        colName String = order[i]
+        match cols.get(colName):
+            case some(field):
+                out.cols.put(colName, field)
+                out.order.push(colName)
+        i += 1
+
+    return out
+
+pub fn new(table &Table) Schema:
+    return Schema::fromFields(table.tableName, &table.cols, table.order)

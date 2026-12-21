@@ -1,0 +1,35 @@
+pub fn new(kind Driver) Orm:
+    out Orm
+    out.db = Db::new(kind)
+    return out
+
+fn connect(path String) Status:
+    store.db = self.db
+
+    match store.db.connect(path):
+        case fail(e):
+            return Status::fail(e)
+        case pending():
+            return Status::fail("orm: connect pending\n")
+
+    return Status::ok()
+
+fn connect(login Login) Status:
+    store.db = self.db
+
+    match store.db.connect(login):
+        case fail(e):
+            return Status::fail(e)
+        case pending():
+            return Status::fail("orm: connect pending\n")
+
+    return Status::ok()
+
+fn close() Status:
+    match store.db.close():
+        case fail(e):
+            return Status::fail(e)
+        case pending():
+            return Status::fail("orm: close pending\n")
+
+    return Status::ok()

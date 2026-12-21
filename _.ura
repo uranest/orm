@@ -1,0 +1,22 @@
+// uranest/orm — table models on @/db.
+//
+//     db Orm = Orm::new(Driver::SQLITE)
+//     db.connect("app.db")
+//     slot Table
+//     slot.tableName = "slots"
+//     slot.col("id", Col::serial().primary())
+//     slot.col("label", Col::text().need())
+//     db.add(&slot)
+//     db.migrate()
+
+use "@/core"
+use "@/cstd"
+use "@/db"
+use "@/json"
+
+use "./col"
+use "./query"
+use "./store"
+use "./table"
+use "./schema"
+use "./join"

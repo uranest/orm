@@ -1,0 +1,25 @@
+fn joinSelectSql(left &Table, right &Table) String:
+    sql String = "SELECT "
+
+    i i32 = 0
+    while i < left.order.size:
+        if i > 0:
+            sql += ", "
+        sql += $"{quoteIdent(left.tableName)}.{quoteIdent(left.order[i])}"
+        i += 1
+
+    j i32 = 0
+    while j < right.order.size:
+        name String = right.order[j]
+        if left.cols.contains(name):
+            j += 1
+            continue
+
+        sql += ", "
+        sql += $"{quoteIdent(right.tableName)}.{quoteIdent(name)}"
+        j += 1
+
+    leftTable String = quoteIdent(left.tableName)
+    rightTable String = quoteIdent(right.tableName)
+    sql += $" FROM {leftTable} JOIN {rightTable} ON "
+    return sql

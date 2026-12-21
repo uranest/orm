@@ -1,0 +1,17 @@
+fn joinReady() Promise<i32>:
+    if not store.db.open:
+        return Promise::fail("orm: not open\n")
+
+    if self.linkCol.size == 0 or self.linkKey.size == 0:
+        return Promise::fail("orm: missing join link\n")
+
+    return Promise::ok(0)
+
+fn joinSql() String:
+    sql String = joinSelectSql(&self.left, &self.right)
+    leftTable String = quoteIdent(self.left.tableName)
+    rightTable String = quoteIdent(self.right.tableName)
+    linkCol String = quoteIdent(self.linkCol)
+    linkKey String = quoteIdent(self.linkKey)
+    sql += $"{leftTable}.{linkCol} = {rightTable}.{linkKey}"
+    return sql

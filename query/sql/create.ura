@@ -1,0 +1,39 @@
+fn createSql(kind Driver, tableName String, cols &Map<String, Col>, order &Array<String>) String:
+    table String = quoteIdent(tableName)
+    sql String = $"CREATE TABLE IF NOT EXISTS {table} ("
+
+    i i32 = 0
+    while i < order.size:
+        name String = order[i]
+        field Col
+
+        match cols.get(name):
+            case some(got):
+                field = got
+
+        if i > 0:
+            sql += ", "
+
+        sql += $"{quoteIdent(name)} {colSql(kind, field)}"
+
+        if field.primary:
+            sql += " PRIMARY KEY"
+        elif field.need:
+            sql += " NOT NULL"
+
+        if field.fallback.size > 0:
+            sql += " DEFAULT "
+            if field.kind == "text":
+                sql += quoteLit(field.fallback)
+            else:
+                sql += field.fallback
+
+        if field.linkTable.size > 0 and identOk(field.linkTable) and identOk(field.linkKey):
+            linkTable String = quoteIdent(field.linkTable)
+            linkKey String = quoteIdent(field.linkKey)
+            sql += $" REFERENCES {linkTable}({linkKey})"
+
+        i += 1
+
+    sql += ")"
+    return sql

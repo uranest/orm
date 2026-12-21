@@ -1,0 +1,25 @@
+fn col(name String, field Col):
+    if not identOk(name):
+        return
+
+    if not identOk(self.tableName):
+        return
+
+    self.cols.put(name, field)
+    if not self.hasCol(name):
+        self.order.push(name)
+
+fn hasCol(name String) bool:
+    i i32 = 0
+    while i < self.order.size:
+        if self.order[i] == name:
+            return True
+        i += 1
+
+    return False
+
+fn join(otherName String) Join:
+    return Join::fromNames(self.tableName, otherName)
+
+fn input() Schema:
+    return Schema::fromFields(self.tableName, &self.cols, self.order)

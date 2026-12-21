@@ -1,0 +1,23 @@
+fn find(id String) Promise<Strings>:
+    match self.readyTable():
+        case fail(e):
+            return Promise::fail(e)
+        case pending():
+            return Promise::fail("orm: read pending\n")
+
+    key String = primaryName(&self.cols, &self.order)
+    if key.size == 0:
+        return Promise::fail("orm: missing primary key\n")
+
+    sql String = selectSql(self.tableName, self.order)
+    sql += $" WHERE {quoteIdent(key)} = {mark(store.db.kind, 1)}"
+
+    rows Rows = match store.db.queryParams(sql, textArgs(id)):
+                case fail(e):   return Promise::fail(e)
+                case pending(): return Promise::fail("orm: read pending\n")
+                case ok(got):   got
+
+    if rows.size == 0:
+        return Promise::fail("orm: not found\n")
+
+    return Promise::ok(rows[0])

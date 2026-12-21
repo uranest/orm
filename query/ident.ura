@@ -1,0 +1,31 @@
+fn identOk(name String) bool:
+    if name.size == 0:
+        return False
+
+    if cstd::isalpha(name.data[0] as i32) == 0:
+        return False
+
+    i i32 = 1
+    while i < name.size:
+        if cstd::isalnum(name.data[i] as i32) == 0:
+            return False
+        i += 1
+
+    return True
+
+fn digitsOk(value String) bool:
+    if value.size == 0:
+        return False
+
+    i i32 = 0
+    if value.data[0] == '-':
+        if value.size == 1:
+            return False
+        i = 1
+
+    while i < value.size:
+        if cstd::isdigit(value.data[i] as i32) == 0:
+            return False
+        i += 1
+
+    return True

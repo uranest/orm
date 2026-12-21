@@ -1,0 +1,16 @@
+struct Join:
+    left Table
+    right Table
+    linkCol String
+    linkKey String
+
+    use "./new"
+    use "./sql"
+    use "./read"
+    use "./out"
+
+operator = (left &Join, right &Join):
+    left.left = right.left
+    left.right = right.right
+    left.linkCol = right.linkCol
+    left.linkKey = right.linkKey

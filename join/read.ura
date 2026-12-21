@@ -1,0 +1,54 @@
+fn all() Promise<Rows>:
+    match self.joinReady():
+        case fail(e):
+            return Promise::fail(e)
+        case pending():
+            return Promise::fail("orm: join pending\n")
+
+    sql String = self.joinSql()
+    key String = primaryName(&self.left.cols, &self.left.order)
+
+    if key.size > 0:
+        leftTable String = quoteIdent(self.left.tableName)
+        sql += $" ORDER BY {leftTable}.{quoteIdent(key)}"
+
+    empty Array<String>
+    return store.db.queryParams(sql, empty)
+
+fn where(tableName String, ...args) Promise<Rows>:
+    match self.joinReady():
+        case fail(e):
+            return Promise::fail(e)
+        case pending():
+            return Promise::fail("orm: join pending\n")
+
+    if not packPairs(args):
+        return Promise::fail("orm: where wants key value pairs\n")
+
+    sql String = self.joinSql()
+    sql += " WHERE "
+
+    binds Array<String>
+    i i32 = 0
+    n i32 = 1
+
+    while i < args.size:
+        key String = packText(args[i])
+        side String
+
+        if tableName == self.left.tableName and self.left.hasCol(key):
+            side = self.left.tableName
+        elif tableName == self.right.tableName and self.right.hasCol(key):
+            side = self.right.tableName
+        else:
+            return Promise::fail("orm: unknown column\n")
+
+        if i > 0:
+            sql += " AND "
+
+        sql += $"{quoteIdent(side)}.{quoteIdent(key)} = {mark(store.db.kind, n)}"
+        binds.push(packText(args[i + 1]))
+        n += 1
+        i += 2
+
+    return store.db.queryParams(sql, binds)

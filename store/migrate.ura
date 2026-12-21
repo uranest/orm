@@ -1,0 +1,18 @@
+fn migrate() Status:
+    if not store.db.open:
+        return Status::fail("orm: not open\n")
+
+    i i32 = 0
+    while i < ready.size:
+        table Table = ready[i]
+        sql String = createSql(store.db.kind, table.tableName, &table.cols, &table.order)
+
+        match store.db.exec(sql):
+            case fail(e):
+                return Status::fail(e)
+            case pending():
+                return Status::fail("orm: migrate pending\n")
+
+        i += 1
+
+    return Status::ok()

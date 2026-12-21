@@ -1,0 +1,37 @@
+fn read(body String) Promise<Json>:
+    doc Json = match Json::parse(body):
+               case fail(e):   return Promise::fail(e)
+               case pending(): return Promise::fail("orm: parse pending\n")
+               case ok(got):   got
+
+    if doc.kind != JsonKind::MAP:
+        return Promise::fail("orm: input wants an object\n")
+
+    i i32 = 0
+    while i < self.order.size:
+        name String = self.order[i]
+        field Col
+
+        match self.cols.get(name):
+            case some(got):
+                field = got
+
+        if field.kind == "serial":
+            i += 1
+            continue
+
+        node Json = doc.field(name)
+        missing bool = node.kind == JsonKind::NIL
+
+        if missing:
+            if field.need and field.fallback.size == 0:
+                return Promise::fail($"orm: missing {name}\n")
+            i += 1
+            continue
+
+        if not self.typeOk(field, node):
+            return Promise::fail($"orm: bad {name}\n")
+
+        i += 1
+
+    return Promise::ok(doc)

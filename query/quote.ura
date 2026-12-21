@@ -1,0 +1,17 @@
+fn quoteIdent(name String) String:
+    return $"\"{name}\""
+
+fn quoteLit(value String) String:
+    out String
+    out.push('\'')
+
+    i i32 = 0
+    while i < value.size:
+        c char = value.data[i]
+        if c == '\'':
+            out.push('\'')
+        out.push(c)
+        i += 1
+
+    out.push('\'')
+    return out

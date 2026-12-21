@@ -1,0 +1,24 @@
+fn add(table &Table) Status:
+    return self.addFields(table.tableName, &table.cols, table.order)
+
+fn addFields(tableName String, cols &Map<String, Col>, order Array<String>) Status:
+    if not identOk(tableName):
+        return Status::fail("orm: bad table name\n")
+
+    if order.size == 0:
+        return Status::fail("orm: table has no columns\n")
+
+    item Table
+    item.tableName = tableName
+    item.cols = Map::new()
+
+    i i32 = 0
+    while i < order.size:
+        name String = order[i]
+        match cols.get(name):
+            case some(field):
+                item.col(name, field)
+        i += 1
+
+    ready.push(item)
+    return Status::ok()

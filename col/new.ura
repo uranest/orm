@@ -1,0 +1,29 @@
+pub fn serial() Col:
+    return {kind: "serial"}
+
+pub fn text() Col:
+    return {kind: "text"}
+
+pub fn int() Col:
+    return {kind: "int"}
+
+pub fn flag() Col:
+    return {kind: "flag"}
+
+fn primary() Col:
+    self.primary = True
+    self.need = True
+    return self
+
+fn need() Col:
+    self.need = True
+    return self
+
+fn fallback(value String) Col:
+    self.fallback = value
+    return self
+
+fn pointsTo(tableName String, key String) Col:
+    self.linkTable = tableName
+    self.linkKey = key
+    return self
