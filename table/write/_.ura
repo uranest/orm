@@ -1,3 +1,4 @@
 use "./insert"
 use "./update"
 use "./delete"
+use "./drop"

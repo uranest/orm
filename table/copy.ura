@@ -2,3 +2,8 @@ fn copyFrom(src &Table):
     self.tableName = src.tableName
     self.cols = src.cols
     self.order = src.order
+    self.links = src.links
+    self.counts = src.counts
+    self.whereKey = src.whereKey
+    self.whereVal = src.whereVal
+    self.sortBy = src.sortBy

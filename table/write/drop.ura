@@ -1,0 +1,15 @@
+fn drop() Status:
+    if not store.db.open:
+        return Status::fail("orm: not open\n")
+
+    if not identOk(self.tableName):
+        return Status::fail("orm: bad table name\n")
+
+    table String = quoteIdent(self.tableName)
+    sql String = $"DROP TABLE IF EXISTS {table}"
+    match store.db.exec(sql):
+        case fail(e):
+            return Status::fail(e)
+        case pending():
+            return Status::fail("orm: drop pending\n")
+    return Status::ok()

@@ -6,6 +6,7 @@ struct Orm:
 
     use "./open"
     use "./add"
+    use "./table"
     use "./migrate"
 
 operator = (left &Orm, right &Orm):

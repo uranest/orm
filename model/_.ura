@@ -1,0 +1,59 @@
+template<T>:
+    fn findAll(q Query) Promise<Array<T>>:
+        rows Rows = match store.db.execute(q):
+                    case fail(e):
+                        return Promise::fail(e)
+                    case pending():
+                        return Promise::pending()
+                    case ok(got):
+                        got
+
+        list Array<T>
+        for row in rows:
+            list.push(T::fromRow(row))
+        return Promise::ok(list)
+
+    fn findById(q Query, miss String) Promise<T>:
+        rows Rows = match store.db.execute(q):
+                    case fail(e):
+                        return Promise::fail(e)
+                    case pending():
+                        return Promise::pending()
+                    case ok(got):
+                        got
+
+        if rows.size == 0:
+            return Promise::fail(miss)
+        return Promise::ok(T::fromRow(rows[0]))
+
+    fn jsonList(rows Array<T>) Json:
+        out Json = Json::array()
+        for i in Range::new(0, rows.size):
+            item T
+            item = rows[i]
+            out.add(item.json())
+        return out
+
+template<T>:
+    fn fromDoc(doc Json) Promise<T>:
+        if doc.kind != JsonKind::MAP:
+            return Promise::fail("orm: input wants an object\n")
+        return Promise::ok(T::fromJson(doc))
+
+    fn fromText(body String) Promise<T>:
+        doc Json = match Json::parse(body):
+                   case fail(e):
+                       return Promise::fail(e)
+                   case pending():
+                       return Promise::pending()
+                   case ok(got):
+                       got
+        return fromDoc<T>(doc)
+
+fn runQuery(q Query) Status:
+    match store.db.execute(q):
+        case fail(e):
+            return Status::fail(e)
+        case pending():
+            return Status::fail("orm: query pending\n")
+    return Status::ok()

@@ -1,0 +1,18 @@
+fn count() i32:
+    if not store.db.open:
+        return 0
+
+    if not identOk(self.tableName):
+        return 0
+
+    table String = quoteIdent(self.tableName)
+    sql String = $"SELECT COUNT(*) FROM {table}"
+    empty Array<String>
+    rows Rows = match store.db.queryParams(sql, empty):
+                case fail(_):   return 0
+                case pending(): return 0
+                case ok(got):   got
+
+    if rows.size == 0 or rows[0].size == 0:
+        return 0
+    return rows[0][0].to<i32>()

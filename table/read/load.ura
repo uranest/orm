@@ -1,0 +1,139 @@
+fn load() Promise<Rows>:
+    match self.readyTable():
+        case fail(e):
+            return Promise::fail(e)
+        case pending():
+            return Promise::fail("orm: read pending\n")
+
+    sql String = match self.readSql():
+                 case fail(e):
+                     return Promise::fail(e)
+                 case pending():
+                     return Promise::fail("orm: read pending\n")
+                 case ok(got):
+                     got
+
+    binds Array<String>
+    if self.whereKey.size > 0:
+        binds.push(self.whereVal)
+
+    return store.db.queryParams(sql, binds)
+
+fn readSql() Promise<String>:
+    sql String = "SELECT "
+    sql += self.selectCols()
+
+    for i in Range::new(0, self.counts.size):
+        piece String = match self.countSql(&self.counts[i]):
+                       case fail(e):
+                           return Promise::fail(e)
+                       case pending():
+                           return Promise::fail("orm: read pending\n")
+                       case ok(got):
+                           got
+        sql += ", "
+        sql += piece
+
+    table String = quoteIdent(self.tableName)
+    sql += $" FROM {table}"
+
+    for i in Range::new(0, self.links.size):
+        hop TableLink
+        hop = self.links[i]
+        if hop.toTable.size == 0:
+            return Promise::fail("orm: missing join link\n")
+
+        toTable String = quoteIdent(hop.toTable)
+        fromTable String = quoteIdent(hop.fromTable)
+        fromCol String = quoteIdent(hop.fromCol)
+        toKey String = quoteIdent(hop.toKey)
+        sql += $" JOIN {toTable} ON {fromTable}.{fromCol} = {toTable}.{toKey}"
+
+    if self.whereKey.size > 0:
+        if not self.hasCol(self.whereKey):
+            return Promise::fail("orm: unknown column\n")
+        key String = quoteIdent(self.whereKey)
+        sql += $" WHERE {table}.{key} = {mark(store.db.kind, 1)}"
+
+    sort String = self.sortBy
+    if sort.size == 0:
+        sort = primaryName(&self.cols, &self.order)
+    if sort.size > 0:
+        if not identOk(sort):
+            return Promise::fail("orm: bad order\n")
+        key String = quoteIdent(sort)
+        sql += $" ORDER BY {table}.{key}"
+
+    return Promise::ok(sql)
+
+fn selectCols() String:
+    sql String
+
+    for i in Range::new(0, self.order.size):
+        if i > 0:
+            sql += ", "
+        sql += $"{quoteIdent(self.tableName)}.{quoteIdent(self.order[i])}"
+
+    for i in Range::new(0, self.links.size):
+        joined Table = self.readyTableNamed(self.links[i].toTable)
+        for j in Range::new(0, joined.order.size):
+            sql += ", "
+            sql += $"{quoteIdent(joined.tableName)}.{quoteIdent(joined.order[j])}"
+
+    return sql
+
+fn countSql(item &CountOn) Promise<String>:
+    if not identOk(item.table) or not identOk(item.key) or not identOk(item.alias):
+        return Promise::fail("orm: bad count\n")
+
+    src Table = self.readyTableNamed(item.table)
+    if src.order.size == 0 or not src.hasCol(item.key):
+        return Promise::fail("orm: unknown count\n")
+
+    selfKey String = primaryName(&self.cols, &self.order)
+    if selfKey.size == 0:
+        return Promise::fail("orm: missing primary key\n")
+
+    srcName String = quoteIdent(src.tableName)
+    srcKey String = quoteIdent(item.key)
+    selfName String = quoteIdent(self.tableName)
+    selfCol String = quoteIdent(selfKey)
+    alias String = quoteIdent(item.alias)
+    sql String
+
+    field Col
+    match src.cols.get(item.key):
+        case some(got):
+            field = got
+
+    if field.linkTable.size == 0 or field.linkTable == self.tableName:
+        sql = $"(SELECT COUNT(*) FROM {srcName} WHERE {srcName}.{srcKey} = {selfName}.{selfCol}"
+    else:
+        mid Table = self.readyTableNamed(field.linkTable)
+        midKey String = self.midKey(&mid)
+        if mid.order.size == 0 or midKey.size == 0:
+            return Promise::fail("orm: missing count link\n")
+
+        midName String = quoteIdent(mid.tableName)
+        midJoin String = quoteIdent(field.linkKey)
+        midCol String = quoteIdent(midKey)
+        sql = $"(SELECT COUNT(*) FROM {srcName} JOIN {midName} ON {midName}.{midJoin} = {srcName}.{srcKey} WHERE {midName}.{midCol} = {selfName}.{selfCol}"
+
+    if item.whereKey.size > 0:
+        if not identOk(item.whereKey) or not src.hasCol(item.whereKey):
+            return Promise::fail("orm: unknown count filter\n")
+        filterKey String = quoteIdent(item.whereKey)
+        sql += $" AND {srcName}.{filterKey} = {quoteLit(item.whereVal)}"
+
+    sql += $") AS {alias}"
+    return Promise::ok(sql)
+
+fn midKey(mid &Table) String:
+    empty String
+    for i in Range::new(0, mid.order.size):
+        name String = mid.order[i]
+        match mid.cols.get(name):
+            case some(field):
+                if field.linkTable == self.tableName:
+                    return name
+    return empty

@@ -8,3 +8,7 @@ main
 .DS_Store
 *.db
 *.db-*
+assign
+pair
+ret
+ret2

@@ -13,3 +13,7 @@ fn readyTable() Promise<i32>:
 use "./all"
 use "./find"
 use "./where"
+use "./count"
+use "./chain"
+use "./load"
+use "./typed"

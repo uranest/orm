@@ -1,7 +1,10 @@
 fn add(table &Table) Status:
-    return self.addFields(table.tableName, &table.cols, table.order)
+    return self.addReady(table.tableName, &table.cols, table.order)
 
-fn addFields(tableName String, cols &Map<String, Col>, order Array<String>) Status:
+fn addFields(tableName String, cols &Map<String, Col>) Status:
+    return self.addReady(tableName, cols, cols.order())
+
+fn addReady(tableName String, cols &Map<String, Col>, order Array<String>) Status:
     if not identOk(tableName):
         return Status::fail("orm: bad table name\n")
 

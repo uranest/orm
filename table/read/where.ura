@@ -1,4 +1,4 @@
-fn where(...args) Promise<Rows>:
+fn filter(...args) Promise<Rows>:
     match self.readyTable():
         case fail(e):
             return Promise::fail(e)

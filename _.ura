@@ -2,10 +2,9 @@
 //
 //     db Orm = Orm::new(Driver::SQLITE)
 //     db.connect("app.db")
-//     slot Table
-//     slot.tableName = "slots"
-//     slot.col("id", Col::serial().primary())
-//     slot.col("label", Col::text().need())
+//     slot Table = Table::named("slots")
+//         .col("id", Col::serial().primary())
+//         .col("label", Col::text().need())
 //     db.add(&slot)
 //     db.migrate()
 
@@ -20,3 +19,5 @@ use "./store"
 use "./table"
 use "./schema"
 use "./join"
+use "./dto"
+use "./model"

@@ -1,0 +1,7 @@
+fn table(name String) Table:
+    out Table
+    out.tableName = name
+    for i in Range::new(0, ready.size):
+        if ready[i].tableName == name:
+            out = copyTable(&ready[i])
+    return out

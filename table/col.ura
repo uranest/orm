@@ -1,13 +1,20 @@
-fn col(name String, field Col):
+pub fn named(tableName String) Table:
+    table Table
+    table.tableName = tableName
+    table.cols = Map::new()
+    return table
+
+fn col(name String, field Col) Table:
     if not identOk(name):
-        return
+        return self
 
     if not identOk(self.tableName):
-        return
+        return self
 
     self.cols.put(name, field)
     if not self.hasCol(name):
         self.order.push(name)
+    return self
 
 fn hasCol(name String) bool:
     for i in Range::new(0, self.order.size):

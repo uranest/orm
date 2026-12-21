@@ -1,0 +1,6 @@
+struct DTO:
+    fn json() Json:
+        return Json::object()
+
+    fn text() String:
+        return self.json().encode()

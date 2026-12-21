@@ -1,6 +1,20 @@
-# orm
+<p align="center">
+  <img src="https://raw.githubusercontent.com/uranest/core/main/assets/logo.png" width="110" alt="Ura">
+</p>
 
-Table models for Ura. Sits on `@/db`. Schema, migrate, bound CRUD, joins, JSON in and out.
+<h1 align="center">orm</h1>
+
+<p align="center">
+  Table models for <a href="https://github.com/uranest/ura">ura</a>. Schema, migrate, CRUD, joins, JSON.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/version-0.0.1-2F74E8" alt="version 0.0.1">
+</p>
+
+---
+
+Table models for Ura. Sits on `@/db`. Schema, migrate, bound CRUD, joins, JSON in and out. Typed rows use `findAll` / `findById`. Request and response objects inherit `DTO` and implement `json()` / `text()`.
 
 ```ura
 use "@/core"
@@ -18,11 +32,10 @@ fn main():
         case ok():
             io::out("orm ready\n")
 
-    slot Table
-    slot.tableName = "slots"
-    slot.col("id", Col::serial().primary())
-    slot.col("label", Col::text().need())
-    slot.col("taken", Col::flag().fallback("0"))
+    slot Table = Table::named("slots")
+        .col("id", Col::serial().primary())
+        .col("label", Col::text().need())
+        .col("taken", Col::flag().fallback("0"))
     match db.add(&slot):
         case fail(why):
             io::err(why.chars())
@@ -62,7 +75,74 @@ fn main():
             io::out("closed\n")
 ```
 
-## Examples
+`Table::named(name).col(...)` chains columns in that order. `store.table(name)` returns a registered table. `table.count()` and `table.drop()` work on that table.
 
-This is a reusable library. It stays in [uranest](https://github.com/uranest).
-Apps and demos that use it live on [mohammedhrima](https://github.com/mohammedhrima).
+`.pointsTo(table, key)` marks a foreign key. `.with(table)` joins through that key. `.countOn(table, key, alias)` adds a correlated count. `.where(key, value)` and `.order(key)` chain into `.readAll<T>()` and `.readOne<T>(id, miss)`.
+
+```ura
+rows Array<Review> = match store.table("reviews")
+    .with("users")
+    .with("venues")
+    .order("id")
+    .readAll<Review>():
+                     case fail(why):
+                         io::err(why.chars())
+                         return
+                     case pending():
+                         io::err("orm: read pending\n")
+                         return
+                     case ok(got):
+                         got
+```
+
+## Typed rows
+
+`findAll` and `findById` run a `Query`, then call `T::fromRow` on each result. `readAll` and `readOne` do the same from a `Table`.
+
+```ura
+q Query = {
+    cmd: "select",
+    table: "users",
+    cols: ["id", "name"],
+    order: "id"
+}
+rows Array<User> = match findAll<User>(q):
+                   case fail(why):
+                       io::err(why.chars())
+                       return
+                   case pending():
+                       io::err("orm: read pending\n")
+                       return
+                   case ok(got):
+                       got
+```
+
+## DTO
+
+Incoming request bodies and outgoing responses inherit `DTO`. Override `json()`. `text()` encodes that JSON.
+
+```ura
+struct UserDTO from DTO:
+    id i32
+    name String
+
+    fn json() Json:
+        node Json = Json::object()
+        node.put("id", Json::num(self.id as i64))
+        node.put("name", Json::text(self.name))
+        return node
+
+    pub fn fromJson(doc Json) UserDTO:
+        return {
+            id: doc.field("id").asNum() as i32,
+            name: doc.field("name").asText()
+        }
+```
+
+`fromDoc<UserDTO>(doc)` reads a parsed JSON object. `fromText<UserDTO>(body)` parses the body first. HTTP handlers can pass `req.json()` into `fromDoc`.
+
+## Used by
+
+This library stays in [uranest](https://github.com/uranest). These apps use it:
+
+- [Atelier](https://github.com/mohammedhrima/booking) — Open studios, held sessions, and notes.

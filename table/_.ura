@@ -1,7 +1,38 @@
+struct TableLink:
+    fromTable String
+    fromCol String
+    toTable String
+    toKey String
+
+operator = (left &TableLink, right &TableLink):
+    left.fromTable = right.fromTable
+    left.fromCol = right.fromCol
+    left.toTable = right.toTable
+    left.toKey = right.toKey
+
+struct CountOn:
+    table String
+    key String
+    alias String
+    whereKey String
+    whereVal String
+
+operator = (left &CountOn, right &CountOn):
+    left.table = right.table
+    left.key = right.key
+    left.alias = right.alias
+    left.whereKey = right.whereKey
+    left.whereVal = right.whereVal
+
 struct Table:
     tableName String
     cols Map<String, Col>
     order Array<String>
+    links Array<TableLink>
+    counts Array<CountOn>
+    whereKey String
+    whereVal String
+    sortBy String
 
     use "./col"
     use "./copy"

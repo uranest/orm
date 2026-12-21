@@ -1,0 +1,34 @@
+template<T>:
+    fn readAll() Promise<Array<T>>:
+        rows Rows = match self.load():
+                    case fail(e):
+                        return Promise::fail(e)
+                    case pending():
+                        return Promise::pending()
+                    case ok(got):
+                        got
+
+        found Array<T>
+        for row in rows:
+            found.push(T::fromRow(row))
+        return Promise::ok(found)
+
+    fn readOne(id String, miss String) Promise<T>:
+        key String = primaryName(&self.cols, &self.order)
+        if key.size == 0:
+            return Promise::fail("orm: missing primary key\n")
+
+        self.whereKey = key
+        self.whereVal = id
+
+        rows Rows = match self.load():
+                    case fail(e):
+                        return Promise::fail(e)
+                    case pending():
+                        return Promise::pending()
+                    case ok(got):
+                        got
+
+        if rows.size == 0:
+            return Promise::fail(miss)
+        return Promise::ok(T::fromRow(rows[0]))

@@ -1,0 +1,73 @@
+fn with(other String) Table:
+    self.links.push(self.linkTo(other))
+    return self
+
+fn where(key String, value String) Table:
+    self.whereKey = key
+    self.whereVal = value
+    return self
+
+fn order(text String) Table:
+    self.sortBy = text
+    return self
+
+fn countOn(table String, key String, alias String) Table:
+    item CountOn
+    item.table = table
+    item.key = key
+    item.alias = alias
+    self.counts.push(item)
+    return self
+
+fn countOn(
+    table String,
+    key String,
+    alias String,
+    whereKey String,
+    whereVal String
+) Table:
+    item CountOn
+    item.table = table
+    item.key = key
+    item.alias = alias
+    item.whereKey = whereKey
+    item.whereVal = whereVal
+    self.counts.push(item)
+    return self
+
+fn linkTo(other String) TableLink:
+    hop TableLink
+    found TableLink = self.linkOn(&self, other)
+    if found.toTable.size > 0:
+        return found
+
+    for i in Range::new(0, self.links.size):
+        hopped Table = self.readyTableNamed(self.links[i].toTable)
+        found = self.linkOn(&hopped, other)
+        if found.toTable.size > 0:
+            return found
+
+    return hop
+
+fn linkOn(src &Table, other String) TableLink:
+    hop TableLink
+
+    for i in Range::new(0, src.order.size):
+        name String = src.order[i]
+        match src.cols.get(name):
+            case some(field):
+                if field.linkTable == other:
+                    hop.fromTable = src.tableName
+                    hop.fromCol = name
+                    hop.toTable = other
+                    hop.toKey = field.linkKey
+                    return hop
+
+    return hop
+
+fn readyTableNamed(name String) Table:
+    out Table
+    for i in Range::new(0, ready.size):
+        if ready[i].tableName == name:
+            return copyTable(&ready[i])
+    return out
