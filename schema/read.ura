@@ -4,12 +4,12 @@ fn read(body String) Promise<Json>:
                case pending(): return Promise::fail("orm: parse pending\n")
                case ok(got):   got
 
-    if doc.kind != JsonKind::MAP:
+    if doc.kind != Json::JsonKind::MAP:
         return Promise::fail("orm: input wants an object\n")
 
     for i in Range::new(0, self.order.size):
         name String = self.order[i]
-        field Col
+        field Orm::Col
 
         match self.cols.get(name):
             case some(got):
@@ -19,7 +19,7 @@ fn read(body String) Promise<Json>:
             continue
 
         node Json = doc.field(name)
-        missing bool = node.kind == JsonKind::NIL
+        missing bool = node.kind == Json::JsonKind::NIL
 
         if missing:
             if field.need and field.fallback.size == 0:

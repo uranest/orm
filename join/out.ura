@@ -11,8 +11,8 @@ fn joinNames() Array<String>:
 
     return names
 
-fn joinSpec(name String) Col:
-    field Col
+fn joinSpec(name String) Orm::Col:
+    field Orm::Col
 
     match self.left.cols.get(name):
         case some(got):

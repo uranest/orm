@@ -1,26 +1,20 @@
 template<T>:
-    fn findAll(q Query) Promise<Array<T>>:
+    fn findAll(q Db::Query) Promise<Array<T>>:
         rows Rows = match store.db.execute(q):
-                    case fail(e):
-                        return Promise::fail(e)
-                    case pending():
-                        return Promise::pending()
-                    case ok(got):
-                        got
+                    case fail(e):   return Promise::fail(e)
+                    case pending(): return Promise::pending()
+                    case ok(got):   got
 
         list Array<T>
         for i in Range::new(0, rows.size):
             list.push(T::fromRow(rows[i]))
         return Promise::ok(list)
 
-    fn findById(q Query, miss String) Promise<T>:
+    fn findById(q Db::Query, miss String) Promise<T>:
         rows Rows = match store.db.execute(q):
-                    case fail(e):
-                        return Promise::fail(e)
-                    case pending():
-                        return Promise::pending()
-                    case ok(got):
-                        got
+                    case fail(e):   return Promise::fail(e)
+                    case pending(): return Promise::pending()
+                    case ok(got):   got
 
         if rows.size == 0:
             return Promise::fail(miss)
@@ -46,21 +40,18 @@ template<T>:
 
 template<T>:
     fn fromDoc(doc Json) Promise<T>:
-        if doc.kind != JsonKind::MAP:
+        if doc.kind != Json::JsonKind::MAP:
             return Promise::fail("orm: input wants an object\n")
         return Promise::ok(T::fromJson(doc))
 
     fn fromText(body String) Promise<T>:
         doc Json = match Json::parse(body):
-                   case fail(e):
-                       return Promise::fail(e)
-                   case pending():
-                       return Promise::pending()
-                   case ok(got):
-                       got
+                   case fail(e):   return Promise::fail(e)
+                   case pending(): return Promise::pending()
+                   case ok(got):   got
         return fromDoc<T>(doc)
 
-fn runQuery(q Query) Status:
+fn runQuery(q Db::Query) Status:
     match store.db.execute(q):
         case fail(e):
             return Status::fail(e)

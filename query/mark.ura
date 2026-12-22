@@ -1,5 +1,5 @@
-fn mark(kind Driver, n i32) String:
-    if kind == Driver::POSTGRES:
+fn mark(kind Db::Driver, n i32) String:
+    if kind == Db::Driver::POSTGRES:
         return $"${n}"
 
     return "?"

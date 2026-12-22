@@ -6,12 +6,9 @@ fn load() Promise<Rows>:
             return Promise::fail("orm: read pending\n")
 
     sql String = match self.readSql():
-                 case fail(e):
-                     return Promise::fail(e)
-                 case pending():
-                     return Promise::fail("orm: read pending\n")
-                 case ok(got):
-                     got
+                 case fail(e):   return Promise::fail(e)
+                 case pending(): return Promise::fail("orm: read pending\n")
+                 case ok(got):   got
 
     binds Array<String>
     if self.whereKey.size > 0:
@@ -29,12 +26,9 @@ fn readSql() Promise<String>:
 
     for i in Range::new(0, self.counts.size):
         piece String = match self.countSql(&self.counts[i]):
-                       case fail(e):
-                           return Promise::fail(e)
-                       case pending():
-                           return Promise::fail("orm: read pending\n")
-                       case ok(got):
-                           got
+                       case fail(e):   return Promise::fail(e)
+                       case pending(): return Promise::fail("orm: read pending\n")
+                       case ok(got):   got
         sql += ", "
         sql += piece
 
@@ -107,7 +101,7 @@ fn countSql(item &CountOn) Promise<String>:
     alias String = quoteIdent(item.alias)
     sql String
 
-    field Col
+    field Orm::Col
     match src.cols.get(item.key):
         case some(got):
             field = got

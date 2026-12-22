@@ -1,12 +1,9 @@
 template<T>:
     fn readAll() Promise<Array<T>>:
         rows Rows = match self.load():
-                    case fail(e):
-                        return Promise::fail(e)
-                    case pending():
-                        return Promise::pending()
-                    case ok(got):
-                        got
+                    case fail(e):   return Promise::fail(e)
+                    case pending(): return Promise::pending()
+                    case ok(got):   got
 
         found Array<T>
         for i in Range::new(0, rows.size):
@@ -22,12 +19,9 @@ template<T>:
         self.whereVal = id
 
         rows Rows = match self.load():
-                    case fail(e):
-                        return Promise::fail(e)
-                    case pending():
-                        return Promise::pending()
-                    case ok(got):
-                        got
+                    case fail(e):   return Promise::fail(e)
+                    case pending(): return Promise::pending()
+                    case ok(got):   got
 
         if rows.size == 0:
             return Promise::fail(miss)

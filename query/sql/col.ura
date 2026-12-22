@@ -1,6 +1,6 @@
-fn colSql(kind Driver, field Col) String:
+fn colSql(kind Db::Driver, field Orm::Col) String:
     if field.kind == "serial":
-        if kind == Driver::POSTGRES:
+        if kind == Db::Driver::POSTGRES:
             return "SERIAL"
         return "INTEGER"
 
@@ -19,7 +19,7 @@ fn colsCsv(order Array<String>) String:
 
     return sql
 
-fn primaryName(cols &Map<String, Col>, order &Array<String>) String:
+fn primaryName(cols &Map<String, Orm::Col>, order &Array<String>) String:
 
     for i in Range::new(0, order.size):
         name String = order[i]

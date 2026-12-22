@@ -4,11 +4,6 @@ struct TableLink:
     toTable String
     toKey String
 
-operator = (left &TableLink, right &TableLink):
-    left.fromTable = right.fromTable
-    left.fromCol = right.fromCol
-    left.toTable = right.toTable
-    left.toKey = right.toKey
 
 struct CountOn:
     table String
@@ -17,19 +12,13 @@ struct CountOn:
     whereKey String
     whereVal String
 
-operator = (left &CountOn, right &CountOn):
-    left.table = right.table
-    left.key = right.key
-    left.alias = right.alias
-    left.whereKey = right.whereKey
-    left.whereVal = right.whereVal
 
 struct Table:
     tableName String
-    cols Map<String, Col>
+    cols Map<String, Orm::Col>
     order Array<String>
-    links Array<TableLink>
-    counts Array<CountOn>
+    links Array<Orm::TableLink>
+    counts Array<Orm::CountOn>
     whereKey String
     whereVal String
     sortBy String
@@ -48,5 +37,3 @@ fn copyTable(src &Table) Table:
     dst.copyFrom(src)
     return dst
 
-operator = (left &Table, right &Table):
-    left.copyFrom(right)

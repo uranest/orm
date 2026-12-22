@@ -1,4 +1,4 @@
-fn cellJson(field Col, value String) Json:
+fn cellJson(field Orm::Col, value String) Json:
     if field.kind == "serial" or field.kind == "int":
         return Json::num(value.to<i64>())
 

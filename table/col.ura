@@ -4,7 +4,7 @@ pub fn named(tableName String) Table:
     table.cols = Map::new()
     return table
 
-fn col(name String, field Col) Table:
+fn col(name String, field Orm::Col) Table:
     if not identOk(name):
         return self
 
@@ -23,8 +23,8 @@ fn hasCol(name String) bool:
 
     return False
 
-fn join(otherName String) Join:
-    return Join::fromNames(self.tableName, otherName)
+fn join(otherName String) Orm::Join:
+    return Orm::Join::fromNames(self.tableName, otherName)
 
-fn input() Schema:
-    return Schema::fromFields(self.tableName, &self.cols, self.order)
+fn input() Orm::Schema:
+    return Orm::Schema::fromFields(self.tableName, &self.cols, self.order)

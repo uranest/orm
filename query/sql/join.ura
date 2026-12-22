@@ -1,4 +1,4 @@
-fn joinSelectSql(left &Table, right &Table) String:
+fn joinSelectSql(left &Orm::Table, right &Orm::Table) String:
     sql String = "SELECT "
 
     for i in Range::new(0, left.order.size):

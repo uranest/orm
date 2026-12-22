@@ -1,9 +1,9 @@
-pub fn fromFields(tableName String, cols &Map<String, Col>, order Array<String>) Schema:
+pub fn fromFields(tableName String, cols &Map<String, Orm::Col>, order Array<String>) Schema:
     out Schema
     out.tableName = tableName
     out.cols = cols
     out.order = order
     return out
 
-pub fn new(table &Table) Schema:
+pub fn new(table &Orm::Table) Schema:
     return Schema::fromFields(table.tableName, &table.cols, table.order)

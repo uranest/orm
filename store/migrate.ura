@@ -3,7 +3,7 @@ fn migrate() Status:
         return Status::fail("orm: not open\n")
 
     for i in Range::new(0, ready.size):
-        table Table = ready[i]
+        table Orm::Table = ready[i]
         sql String = createSql(store.db.kind, table.tableName, &table.cols, &table.order)
 
         match store.db.exec(sql):

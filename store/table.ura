@@ -1,7 +1,7 @@
-fn table(name String) Table:
-    out Table
+fn table(name String) Orm::Table:
+    out Orm::Table
     out.tableName = name
     for i in Range::new(0, ready.size):
         if ready[i].tableName == name:
-            out = copyTable(&ready[i])
+            out.copyFrom(&ready[i])
     return out

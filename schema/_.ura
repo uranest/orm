@@ -1,6 +1,6 @@
 struct Schema:
     tableName String
-    cols Map<String, Col>
+    cols Map<String, Orm::Col>
     order Array<String>
 
     use "./new"
@@ -8,5 +8,3 @@ struct Schema:
     use "./type"
     use "./read"
 
-operator = (left &Schema, right &Schema):
-    left.copyFrom(right)

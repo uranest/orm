@@ -1,4 +1,4 @@
-pub fn new(kind Driver) Orm:
+pub fn new(kind Db::Driver) Orm:
     out Orm
     out.db = Db::new(kind)
     return out
@@ -14,7 +14,7 @@ fn connect(path String) Status:
 
     return Status::ok()
 
-fn connect(login Login) Status:
+fn connect(login Postgres::Login) Status:
     store.db = self.db
 
     match store.db.connect(login):

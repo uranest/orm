@@ -1,10 +1,10 @@
 // uranest/orm — table models on @/db.
 //
-//     db Orm = Orm::new(Driver::SQLITE)
+//     db Orm = Orm::new(Db::Driver::SQLITE)
 //     db.connect("app.db")
-//     slot Table = Table::named("slots")
-//         .col("id", Col::serial().primary())
-//         .col("label", Col::text().need())
+//     slot Orm::Table = Orm::Table::named("slots")
+//         .col("id", Orm::Col::serial().primary())
+//         .col("label", Orm::Col::text().need())
 //     db.add(&slot)
 //     db.migrate()
 
@@ -13,11 +13,46 @@ use "@/cstd"
 use "@/db"
 use "@/json"
 
-use "./col"
+mod Orm:
+    use "./col"
+    use "./table"
+    use "./schema"
+    use "./join"
+    use "./dto"
+
 use "./query"
 use "./store"
-use "./table"
-use "./schema"
-use "./join"
-use "./dto"
 use "./model"
+
+operator = (left &Orm::TableLink, right &Orm::TableLink):
+    left.fromTable = right.fromTable
+    left.fromCol = right.fromCol
+    left.toTable = right.toTable
+    left.toKey = right.toKey
+
+operator = (left &Orm::CountOn, right &Orm::CountOn):
+    left.table = right.table
+    left.key = right.key
+    left.alias = right.alias
+    left.whereKey = right.whereKey
+    left.whereVal = right.whereVal
+
+operator = (left &Orm::Table, right &Orm::Table):
+    left.copyFrom(right)
+
+operator = (left &Orm::Col, right &Orm::Col):
+    left.kind = right.kind
+    left.primary = right.primary
+    left.need = right.need
+    left.fallback = right.fallback
+    left.linkTable = right.linkTable
+    left.linkKey = right.linkKey
+
+operator = (left &Orm::Schema, right &Orm::Schema):
+    left.copyFrom(right)
+
+operator = (left &Orm::Join, right &Orm::Join):
+    left.left = right.left
+    left.right = right.right
+    left.linkCol = right.linkCol
+    left.linkKey = right.linkKey

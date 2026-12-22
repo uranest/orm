@@ -1,17 +1,17 @@
-fn add(table &Table) Status:
+fn add(table &Orm::Table) Status:
     return self.addReady(table.tableName, &table.cols, table.order)
 
-fn addFields(tableName String, cols &Map<String, Col>) Status:
+fn addFields(tableName String, cols &Map<String, Orm::Col>) Status:
     return self.addReady(tableName, cols, cols.order())
 
-fn addReady(tableName String, cols &Map<String, Col>, order Array<String>) Status:
+fn addReady(tableName String, cols &Map<String, Orm::Col>, order Array<String>) Status:
     if not identOk(tableName):
         return Status::fail("orm: bad table name\n")
 
     if order.size == 0:
         return Status::fail("orm: table has no columns\n")
 
-    item Table
+    item Orm::Table
     item.tableName = tableName
     item.cols = Map::new()
 

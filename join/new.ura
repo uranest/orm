@@ -1,6 +1,6 @@
 pub fn fromNames(leftName String, rightName String) Join:
-    left Table
-    right Table
+    left Orm::Table
+    right Orm::Table
 
     for i in Range::new(0, ready.size):
         if ready[i].tableName == leftName:
@@ -10,7 +10,7 @@ pub fn fromNames(leftName String, rightName String) Join:
 
     return Join::new(&left, &right)
 
-pub fn new(left &Table, right &Table) Join:
+pub fn new(left &Orm::Table, right &Orm::Table) Join:
     out Join
     out.left = copyTable(left)
     out.right = copyTable(right)

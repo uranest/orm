@@ -1,5 +1,5 @@
 store Orm
-ready Array<Table>
+ready Array<Orm::Table>
 
 struct Orm:
     db Db

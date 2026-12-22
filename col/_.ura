@@ -8,10 +8,3 @@ struct Col:
 
     use "./new"
 
-operator = (left &Col, right &Col):
-    left.kind = right.kind
-    left.primary = right.primary
-    left.need = right.need
-    left.fallback = right.fallback
-    left.linkTable = right.linkTable
-    left.linkKey = right.linkKey

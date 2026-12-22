@@ -14,14 +14,14 @@
 
 ---
 
-Table models for Ura. Sits on `@/db`. Schema, migrate, bound CRUD, joins, JSON in and out. Typed rows use `findAll` / `findById`. Request and response objects inherit `DTO` and implement `json()` / `text()`.
+Table models for Ura. Sits on `@/db`. Schema, migrate, bound CRUD, joins, JSON in and out. Typed rows use `findAll` / `findById`. Request and response objects inherit `Orm::DTO` and implement `json()` / `text()`.
 
 ```ura
 use "@/core"
 use "@/orm"
 
 fn main():
-    db Orm = Orm::new(Driver::SQLITE)
+    db Orm = Orm::new(Db::Driver::SQLITE)
     match db.connect("app.db"):
         case fail(why):
             io::err(why.chars())
@@ -32,10 +32,10 @@ fn main():
         case ok():
             io::out("orm ready\n")
 
-    slot Table = Table::named("slots")
-        .col("id", Col::serial().primary())
-        .col("label", Col::text().need())
-        .col("taken", Col::flag().fallback("0"))
+    slot Orm::Table = Orm::Table::named("slots")
+        .col("id", Orm::Col::serial().primary())
+        .col("label", Orm::Col::text().need())
+        .col("taken", Orm::Col::flag().fallback("0"))
     match db.add(&slot):
         case fail(why):
             io::err(why.chars())
@@ -75,7 +75,7 @@ fn main():
             io::out("closed\n")
 ```
 
-`Table::named(name).col(...)` chains columns in that order. `store.table(name)` returns a registered table. `table.count()` and `table.drop()` work on that table.
+`Orm::Table::named(name).col(...)` chains columns in that order. `store.table(name)` returns a registered table. `table.count()` and `table.drop()` work on that table.
 
 `.pointsTo(table, key)` marks a foreign key. `.with(table)` joins through that key. `.countOn(table, key, alias)` adds a correlated count. `.where(key, value)` and `.order(key)` chain into `.readAll<T>()` and `.readOne<T>(id, miss)`.
 
@@ -97,10 +97,10 @@ rows Array<Review> = match store.table("reviews")
 
 ## Typed rows
 
-`findAll` and `findById` run a `Query`, then call `T::fromRow` on each result. `readAll` and `readOne` do the same from a `Table`.
+`findAll` and `findById` run a `Db::Query`, then call `T::fromRow` on each result. `readAll` and `readOne` do the same from a `Orm::Table`.
 
 ```ura
-q Query = {
+q Db::Query = {
     cmd: "select",
     table: "users",
     cols: ["id", "name"],
@@ -119,10 +119,10 @@ rows Array<User> = match findAll<User>(q):
 
 ## DTO
 
-Incoming request bodies and outgoing responses inherit `DTO`. Override `json()`. `text()` encodes that JSON. `listText(rows)` writes a JSON array without building a list node.
+Incoming request bodies and outgoing responses inherit `Orm::DTO`. Override `json()`. `text()` encodes that JSON. `listText(rows)` writes a JSON array without building a list node.
 
 ```ura
-struct UserDTO from DTO:
+struct UserDTO from Orm::DTO:
     id i32
     name String
 

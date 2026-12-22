@@ -3,7 +3,7 @@ fn output(row Strings) Json:
 
     for i in Range::new(0, self.order.size):
         name String = self.order[i]
-        field Col
+        field Orm::Col
 
         match self.cols.get(name):
             case some(got):

@@ -1,10 +1,10 @@
-fn createSql(kind Driver, tableName String, cols &Map<String, Col>, order &Array<String>) String:
+fn createSql(kind Db::Driver, tableName String, cols &Map<String, Orm::Col>, order &Array<String>) String:
     table String = quoteIdent(tableName)
     sql String = $"CREATE TABLE IF NOT EXISTS {table} ("
 
     for i in Range::new(0, order.size):
         name String = order[i]
-        field Col
+        field Orm::Col
 
         match cols.get(name):
             case some(got):
