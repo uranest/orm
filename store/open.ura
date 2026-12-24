@@ -3,25 +3,25 @@ pub fn new(kind Db::Driver) Orm:
     out.db = Db::new(kind)
     return out
 
-fn connect(path String) Status:
+fn open(path String) Status:
     store.db = self.db
 
-    match store.db.connect(path):
+    match store.db.open(path):
         case fail(e):
             return Status::fail(e)
         case pending():
-            return Status::fail("orm: connect pending\n")
+            return Status::fail("orm: open pending\n")
 
     return Status::ok()
 
-fn connect(login Postgres::Login) Status:
+fn open(login Postgres::Login) Status:
     store.db = self.db
 
-    match store.db.connect(login):
+    match store.db.open(login):
         case fail(e):
             return Status::fail(e)
         case pending():
-            return Status::fail("orm: connect pending\n")
+            return Status::fail("orm: open pending\n")
 
     return Status::ok()
 

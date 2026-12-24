@@ -22,15 +22,10 @@ use "@/orm"
 
 fn main():
     db Orm = Orm::new(Db::Driver::SQLITE)
-    match db.connect("app.db"):
-        case fail(why):
-            io::err(why.chars())
-            return
-        case pending():
-            io::err("orm: connect pending\n")
-            return
+    match db.open("app.db"):
+        case fail(why): io::fatal(why)
         case ok():
-            io::out("orm ready\n")
+    io::out("orm ready\n")
 
     slot Orm::Table = Orm::Table::named("slots")
         .col("id", Orm::Col::serial().primary())

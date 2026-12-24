@@ -1,7 +1,7 @@
 // uranest/orm — table models on @/db.
 //
 //     db Orm = Orm::new(Db::Driver::SQLITE)
-//     db.connect("app.db")
+//     db.open("app.db")
 //     slot Orm::Table = Orm::Table::named("slots")
 //         .col("id", Orm::Col::serial().primary())
 //         .col("label", Orm::Col::text().need())
