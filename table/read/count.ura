@@ -30,6 +30,8 @@ fn count() i32:
                 case pending(): return 0
                 case ok(got):   got
 
-    if rows.size == 0 or rows[0].size == 0:
+    if rows.size == 0:
+        return 0
+    if rows[0].size == 0:
         return 0
     return rows[0][0].to<i32>()

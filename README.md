@@ -136,6 +136,17 @@ struct UserDTO from Orm::DTO:
 
 `fromDoc<UserDTO>(doc)` reads a parsed JSON object. `fromText<UserDTO>(body)` parses the body first. HTTP handlers can pass `req.json()` into `fromDoc`.
 
+## Native library
+
+orm has no C library of its own. It uses `@/db`, which uses `libsqlite3` and `libpq`.
+
+```
+make          # install sqlite and postgres C libraries if they are missing
+make check
+```
+
+`ura install` installs the Ura package. The C library is installed by `make` in that package folder. If the C library is missing, the package prints the full folder path and the command to copy: `make -C` followed by that path.
+
 ## Used by
 
 This library stays in [uranest](https://github.com/uranest). These apps use it:
