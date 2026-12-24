@@ -1,8 +1,6 @@
 pub fn named(tableName String) Table:
-    table Table
-    table.tableName = tableName
-    table.cols = Map::new()
-    return table
+    cols Map<String, Orm::Col> = Map::new()
+    return {tableName: tableName, cols: cols}
 
 fn col(name String, field Orm::Col) Table:
     if not identOk(name):
@@ -11,17 +9,11 @@ fn col(name String, field Orm::Col) Table:
     if not identOk(self.tableName):
         return self
 
+    fresh bool = not self.cols.contains(name)
     self.cols.put(name, field)
-    if not self.hasCol(name):
+    if fresh:
         self.order.push(name)
     return self
-
-fn hasCol(name String) bool:
-    for i in Range::new(0, self.order.size):
-        if self.order[i] == name:
-            return True
-
-    return False
 
 fn join(otherName String) Orm::Join:
     return Orm::Join::fromNames(self.tableName, otherName)

@@ -31,9 +31,3 @@ struct Table:
     use "./read"
     use "./write"
     use "./out"
-
-fn copyTable(src &Table) Table:
-    dst Table
-    dst.copyFrom(src)
-    return dst
-

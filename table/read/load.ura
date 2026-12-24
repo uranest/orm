@@ -45,10 +45,11 @@ fn readSql() Promise<String>:
         fromTable String = quoteIdent(hop.fromTable)
         fromCol String = quoteIdent(hop.fromCol)
         toKey String = quoteIdent(hop.toKey)
-        sql += $" JOIN {toTable} ON {fromTable}.{fromCol} = {toTable}.{toKey}"
+        sql += $" JOIN {toTable} ON {fromTable}.{fromCol}"
+            $" = {toTable}.{toKey}"
 
     if self.whereKey.size > 0:
-        if not self.hasCol(self.whereKey):
+        if not self.cols.contains(self.whereKey):
             return Promise::fail("orm: unknown column\n")
         key String = quoteIdent(self.whereKey)
         sql += $" WHERE {table}.{key} = {mark(store.db.kind, 1)}"
@@ -87,7 +88,7 @@ fn countSql(item &CountOn) Promise<String>:
         return Promise::fail("orm: bad count\n")
 
     src Table = self.readyTableNamed(item.table)
-    if src.order.size == 0 or not src.hasCol(item.key):
+    if src.order.size == 0 or not src.cols.contains(item.key):
         return Promise::fail("orm: unknown count\n")
 
     selfKey String = primaryName(&self.cols, &self.order)
@@ -107,7 +108,8 @@ fn countSql(item &CountOn) Promise<String>:
             field = got
 
     if field.linkTable.size == 0 or field.linkTable == self.tableName:
-        sql = $"(SELECT COUNT(*) FROM {srcName} WHERE {srcName}.{srcKey} = {selfName}.{selfCol}"
+        sql = $"(SELECT COUNT(*) FROM {srcName}"
+            $" WHERE {srcName}.{srcKey} = {selfName}.{selfCol}"
     else:
         mid Table = self.readyTableNamed(field.linkTable)
         midKey String = self.midKey(&mid)
@@ -117,10 +119,12 @@ fn countSql(item &CountOn) Promise<String>:
         midName String = quoteIdent(mid.tableName)
         midJoin String = quoteIdent(field.linkKey)
         midCol String = quoteIdent(midKey)
-        sql = $"(SELECT COUNT(*) FROM {srcName} JOIN {midName} ON {midName}.{midJoin} = {srcName}.{srcKey} WHERE {midName}.{midCol} = {selfName}.{selfCol}"
+        sql = $"(SELECT COUNT(*) FROM {srcName}"
+            $" JOIN {midName} ON {midName}.{midJoin} = {srcName}.{srcKey}"
+            $" WHERE {midName}.{midCol} = {selfName}.{selfCol}"
 
     if item.whereKey.size > 0:
-        if not identOk(item.whereKey) or not src.hasCol(item.whereKey):
+        if not identOk(item.whereKey) or not src.cols.contains(item.whereKey):
             return Promise::fail("orm: unknown count filter\n")
         filterKey String = quoteIdent(item.whereKey)
         sql += $" AND {srcName}.{filterKey} = {quoteLit(item.whereVal)}"

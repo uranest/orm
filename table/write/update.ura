@@ -19,7 +19,7 @@ fn update(id String, doc Json) Status:
         if name == key:
             continue
 
-        if not hasField(doc, name):
+        if not doc.has(name):
             continue
 
         if wrote > 0:

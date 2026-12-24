@@ -12,8 +12,7 @@ fn all() Promise<Rows>:
         leftTable String = quoteIdent(self.left.tableName)
         sql += $" ORDER BY {leftTable}.{quoteIdent(key)}"
 
-    empty Array<String>
-    return store.db.queryParams(sql, empty)
+    return store.db.queryParams(sql, [])
 
 fn where(tableName String, ...args) Promise<Rows>:
     match self.joinReady():
@@ -36,9 +35,9 @@ fn where(tableName String, ...args) Promise<Rows>:
         key String = packText(args[i])
         side String
 
-        if tableName == self.left.tableName and self.left.hasCol(key):
+        if tableName == self.left.tableName and self.left.cols.contains(key):
             side = self.left.tableName
-        elif tableName == self.right.tableName and self.right.hasCol(key):
+        elif tableName == self.right.tableName and self.right.cols.contains(key):
             side = self.right.tableName
         else:
             return Promise::fail("orm: unknown column\n")

@@ -24,8 +24,7 @@ fn count() i32:
         table String = quoteIdent(self.tableName)
         sql = $"SELECT COUNT(*) FROM {table}"
         self.rememberCount(sql)
-    empty Array<String>
-    rows Rows = match store.db.queryParams(sql, empty):
+    rows Rows = match store.db.queryParams(sql, []):
                 case fail(_):   return 0
                 case pending(): return 0
                 case ok(got):   got

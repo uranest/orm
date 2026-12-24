@@ -7,5 +7,6 @@ fn delete(id String) Status:
         return Status::fail("orm: missing primary key\n")
 
     table String = quoteIdent(self.tableName)
-    sql String = $"DELETE FROM {table} WHERE {quoteIdent(key)} = {mark(store.db.kind, 1)}"
+    sql String = $"DELETE FROM {table}"
+        $" WHERE {quoteIdent(key)} = {mark(store.db.kind, 1)}"
     return store.db.execParams(sql, textArgs(id))

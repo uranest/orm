@@ -17,7 +17,7 @@ fn filter(...args) Promise<Rows>:
 
     while i < args.size:
         key String = packText(args[i])
-        if not self.hasCol(key):
+        if not self.cols.contains(key):
             return Promise::fail("orm: unknown column\n")
 
         if i > 0:

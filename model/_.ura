@@ -50,11 +50,3 @@ template<T>:
                    case pending(): return Promise::pending()
                    case ok(got):   got
         return fromDoc<T>(doc)
-
-fn runQuery(q Db::Query) Status:
-    match store.db.execute(q):
-        case fail(e):
-            return Status::fail(e)
-        case pending():
-            return Status::fail("orm: query pending\n")
-    return Status::ok()

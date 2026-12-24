@@ -1,9 +1,6 @@
 fn add(table &Orm::Table) Status:
     return self.addReady(table.tableName, &table.cols, table.order)
 
-fn addFields(tableName String, cols &Map<String, Orm::Col>) Status:
-    return self.addReady(tableName, cols, cols.order())
-
 fn addReady(tableName String, cols &Map<String, Orm::Col>, order Array<String>) Status:
     if not identOk(tableName):
         return Status::fail("orm: bad table name\n")
@@ -11,9 +8,8 @@ fn addReady(tableName String, cols &Map<String, Orm::Col>, order Array<String>) 
     if order.size == 0:
         return Status::fail("orm: table has no columns\n")
 
-    item Orm::Table
-    item.tableName = tableName
-    item.cols = Map::new()
+    colsMap Map<String, Orm::Col> = Map::new()
+    item Orm::Table = {tableName: tableName, cols: colsMap}
 
     for i in Range::new(0, order.size):
         name String = order[i]

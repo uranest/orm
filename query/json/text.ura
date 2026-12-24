@@ -14,13 +14,3 @@ fn jsonText(doc Json, key String) String:
 
     empty String
     return empty
-
-fn hasField(doc Json, key String) bool:
-    if doc.kind != Json::JsonKind::MAP:
-        return False
-
-    for i in Range::new(0, doc.keys.size):
-        if doc.keys[i] == key:
-            return True
-
-    return False

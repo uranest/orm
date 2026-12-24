@@ -11,5 +11,4 @@ fn all() Promise<Rows>:
     if key.size > 0:
         sql += $" ORDER BY {quoteIdent(key)}"
 
-    empty Array<String>
-    return store.db.queryParams(sql, empty)
+    return store.db.queryParams(sql, [])

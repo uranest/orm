@@ -9,17 +9,17 @@ fn fillInsert(doc Json, names &Array<String>, binds &Array<String>, marks &Array
             case some(got):
                 field = got
 
-        if field.kind == "serial" and not hasField(doc, name):
+        if field.kind == "serial" and not doc.has(name):
             continue
 
         value String = jsonText(doc, name)
-        if value.size == 0 and field.fallback.size > 0 and not hasField(doc, name):
+        if value.size == 0 and field.fallback.size > 0 and not doc.has(name):
             value = field.fallback
 
         if field.need and value.size == 0 and field.kind != "flag":
             return Status::fail($"orm: missing {name}\n")
 
-        if field.kind == "flag" and not hasField(doc, name) and field.fallback.size > 0:
+        if field.kind == "flag" and not doc.has(name) and field.fallback.size > 0:
             value = field.fallback
 
         names.push(name)

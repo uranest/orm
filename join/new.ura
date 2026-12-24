@@ -4,16 +4,16 @@ pub fn fromNames(leftName String, rightName String) Join:
 
     for i in Range::new(0, ready.size):
         if ready[i].tableName == leftName:
-            left = copyTable(&ready[i])
+            left.copyFrom(&ready[i])
         if ready[i].tableName == rightName:
-            right = copyTable(&ready[i])
+            right.copyFrom(&ready[i])
 
     return Join::new(&left, &right)
 
 pub fn new(left &Orm::Table, right &Orm::Table) Join:
     out Join
-    out.left = copyTable(left)
-    out.right = copyTable(right)
+    out.left.copyFrom(left)
+    out.right.copyFrom(right)
 
     for i in Range::new(0, left.order.size):
         name String = left.order[i]

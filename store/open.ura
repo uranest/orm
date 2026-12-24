@@ -1,7 +1,5 @@
 pub fn new(kind Db::Driver) Orm:
-    out Orm
-    out.db = Db::new(kind)
-    return out
+    return {db: Db::new(kind)}
 
 fn open(path String) Status:
     store.db = self.db
