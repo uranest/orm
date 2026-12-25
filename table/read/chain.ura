@@ -50,15 +50,14 @@ fn linkOn(src &Table, other String) TableLink:
 
     for i in Range::new(0, src.order.size):
         name String = src.order[i]
-        match src.cols.get(name):
-            case some(field):
-                if field.linkTable == other:
-                    return {
-                        fromTable: src.tableName,
-                        fromCol: name,
-                        toTable: other,
-                        toKey: field.linkKey
-                    }
+        field Orm::Col = src.cols.get(name) ? {}
+        if field.linkTable == other:
+            return {
+                fromTable: src.tableName,
+                fromCol: name,
+                toTable: other,
+                toKey: field.linkKey
+            }
 
     return hop
 

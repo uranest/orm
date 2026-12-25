@@ -12,17 +12,7 @@ fn joinNames() Array<String>:
     return names
 
 fn joinSpec(name String) Orm::Col:
-    field Orm::Col
-
-    match self.left.cols.get(name):
-        case some(got):
-            return got
-
-    match self.right.cols.get(name):
-        case some(got):
-            return got
-
-    return field
+    return self.left.cols.get(name) ? self.right.cols.get(name) ? {}
 
 fn output(rows Rows) Json:
     names Array<String> = self.joinNames()

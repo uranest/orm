@@ -4,11 +4,7 @@ fn createSql(kind Db::Driver, tableName String, cols &Map<String, Orm::Col>, ord
 
     for i in Range::new(0, order.size):
         name String = order[i]
-        field Orm::Col
-
-        match cols.get(name):
-            case some(got):
-                field = got
+        field Orm::Col = cols.get(name) ? {}
 
         if i > 0:
             sql += ", "

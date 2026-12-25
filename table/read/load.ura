@@ -102,10 +102,7 @@ fn countSql(item &CountOn) Promise<String>:
     alias String = quoteIdent(item.alias)
     sql String
 
-    field Orm::Col
-    match src.cols.get(item.key):
-        case some(got):
-            field = got
+    field Orm::Col = src.cols.get(item.key) ? {}
 
     if field.linkTable.size == 0 or field.linkTable == self.tableName:
         sql = $"(SELECT COUNT(*) FROM {srcName}"
@@ -136,8 +133,7 @@ fn midKey(mid &Table) String:
     empty String
     for i in Range::new(0, mid.order.size):
         name String = mid.order[i]
-        match mid.cols.get(name):
-            case some(field):
-                if field.linkTable == self.tableName:
-                    return name
+        field Orm::Col = mid.cols.get(name) ? {}
+        if field.linkTable == self.tableName:
+            return name
     return empty
