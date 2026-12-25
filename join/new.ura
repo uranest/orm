@@ -17,10 +17,9 @@ pub fn new(left &Orm::Table, right &Orm::Table) Join:
 
     for i in Range::new(0, left.order.size):
         name String = left.order[i]
-        match left.cols.get(name):
-            case some(field):
-                if field.linkTable == right.tableName:
-                    out.linkCol = name
-                    out.linkKey = field.linkKey
+        field Orm::Col = left.cols.get(name) ? {}
+        if field.linkTable == right.tableName:
+            out.linkCol = name
+            out.linkKey = field.linkKey
 
     return out

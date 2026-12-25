@@ -23,10 +23,9 @@ fn primaryName(cols &Map<String, Orm::Col>, order &Array<String>) String:
 
     for i in Range::new(0, order.size):
         name String = order[i]
-        match cols.get(name):
-            case some(field):
-                if field.primary:
-                    return name
+        field Orm::Col = cols.get(name) ? {}
+        if field.primary:
+            return name
 
     empty String
     return empty

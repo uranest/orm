@@ -13,9 +13,8 @@ fn addReady(tableName String, cols &Map<String, Orm::Col>, order Array<String>) 
 
     for i in Range::new(0, order.size):
         name String = order[i]
-        match cols.get(name):
-            case some(field):
-                item.col(name, field)
+        if cols.contains(name):
+            item.col(name, cols.get(name) ? {})
 
     ready.push(item)
     return Status::ok()
